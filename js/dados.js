@@ -77,13 +77,15 @@
   const GRUPOS = ["Fixa", "Variável", "Prevenção", "Crédito", "Investimento"];
   function catOf(nat) {
     const n = norm(nat);
-    if (n.includes("fixa")) return "Fixa";
+    if (n.includes("fixa") || /^(moradia|aluguel|condominio|contasdacasa|assinatura)/.test(n)) return "Fixa";
     if (n.includes("prevenc") || n.includes("reserva") || n.includes("emergenc")) return "Prevenção";
     if (n.includes("credito") || n.includes("cartao") || n.includes("fatura")) return "Crédito";
     if (n.includes("invest")) return "Investimento";
     return "Variável";
   }
   const grp = x => x.tipo === "entrada" ? "Receita" : catOf(x.nat);
+  // Desconto (estorno, cashback, antecipação no cartão) abate o gasto da categoria; nunca é receita.
+  const sinal = x => x.tipo === "desconto" ? -x.valor : x.valor;
   const eff = (x, hoje) => x.status === "pago" ? "pago" : x.data < hoje ? "atrasado" : "pendente";
 
   // ---------- validação de uma linha (import, backup, formulário) ----------
@@ -91,7 +93,7 @@
     if (!x || typeof x !== "object") return null;
     const valor = Number(x.valor), data = iso(x.data);
     if (!(valor > 0) || !Number.isFinite(valor) || !data) return null;
-    const tipo = x.tipo === "entrada" ? "entrada" : "saida";
+    const tipo = x.tipo === "entrada" || x.tipo === "desconto" ? x.tipo : "saida";
     const txt = (s, max) => String(s == null ? "" : s).replace(/^'(?=[=+\-@])/, "").trim().slice(0, max);
     return {
       id: txt(x.id, 40) || null, data, valor: Math.round(valor * 100) / 100, tipo,
@@ -208,7 +210,7 @@
       let tipo;
       if (m.tipo != null) {
         const t = norm(r[m.tipo]);
-        tipo = /entrada|receita|recebimento|credito/.test(t) ? "entrada" : /saida|despesa|pagamento|custo|debito/.test(t) ? "saida" : opt.padrao;
+        tipo = /desconto|estorno|abatimento/.test(t) ? "desconto" : /entrada|receita|recebimento|credito/.test(t) ? "entrada" : /saida|despesa|pagamento|custo|debito/.test(t) ? "saida" : opt.padrao;
         v = Math.abs(v);
       } else {
         tipo = opt.padrao;
@@ -242,6 +244,28 @@
     return res;
   }
 
+  // ---------- adaptador: registro do extrato do banco (js/extrato.js) -> lançamento ----------
+  // "neutro" (pagamento de fatura, aplicação e resgate) não vira lançamento. Parcela fica no
+  // texto "(2/10)", igual ao formulário, para o resto do app (copiar mês, próximas parcelas) entender.
+  function deExtrato(r) {
+    if (!r || typeof r !== "object" || !["entrada", "saida", "desconto"].includes(r.tipo)) return null;
+    const p = r.parcela && r.parcela.total > 1 ? r.parcela : null;
+    const desc = String(r.descricao == null ? "" : r.descricao).trim().slice(0, p ? 110 : 120) || "Sem descrição";
+    const cat = String(r.categoria == null ? "" : r.categoria).trim();
+    return clean({
+      id: r.id, data: r.data, valor: Math.abs(Number(r.valor)), tipo: r.tipo,
+      nat: cat || (r.tipo === "entrada" ? "Receita" : "Variável"),
+      cliente: p ? `${desc} (${p.atual}/${p.total})` : desc,
+      status: r.status === "pago" ? "pago" : "pendente"
+    });
+  }
+  // "Geladeira (3/10)" -> { base: "Geladeira", atual: 3, total: 10 }
+  function parcelaDe(cliente) {
+    const m = String(cliente || "").match(/^(.*?)\s*\((\d{1,2})\/(\d{1,2})\)$/);
+    if (!m || +m[2] < 1 || +m[2] > +m[3] || +m[3] < 2) return null;
+    return { base: m[1], atual: +m[2], total: +m[3] };
+  }
+
   function demo(hoje) {
     const ym = hoje.slice(0, 7), a = addm(ym, -1);
     const L = (ym2, dia, tipo, nat, cliente, valor, status) => ({ id: null, data: `${ym2}-${P2(dia)}`, tipo, nat, cliente, valor, status });
@@ -263,7 +287,7 @@
     ];
   }
 
-  const api = { norm, num, iso, validISO, addm, addMonthsISO, parseCSV, catOf, grp, eff, clean, ingest, demo, GRUPOS };
+  const api = { norm, num, iso, validISO, addm, addMonthsISO, parseCSV, catOf, grp, sinal, eff, clean, ingest, deExtrato, parcelaDe, demo, GRUPOS };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.Dados = api;
 })(typeof window !== "undefined" ? window : globalThis);

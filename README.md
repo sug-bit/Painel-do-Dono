@@ -2,6 +2,23 @@
 
 Controle financeiro em PWA, sem servidor e sem build. Lance entradas e saídas, marque contas como pagas e edite tudo numa visão de planilha direto no celular. Os dados ficam só no aparelho (`localStorage`). O Excel serve para importar e exportar.
 
+## O que mudou (v18): visual de vidro
+
+- **Sobra do mês** mostra também quanto do que entra fica com você (em %), em verde-água quando sobra e coral quando falta.
+- **Sistema de cores com nome e papel** (tokens em `css/style.css`): Anil (ações), Maré (dinheiro que fica), Coral (falta e atraso), Mel (em aberto), Lilás (cartão e descontos), Céu (prevenção). Cada um tem versão para o tema escuro e para o claro, com contraste para texto.
+- **Vidro em três espessuras** com brilho na borda de cima, listas agrupadas com separadores finos, barra de abas com nomes e "lente" na aba ativa, janelas que sobem com alça, controle segmentado e campos no estilo do iPhone.
+- Fonte do sistema no texto e Bricolage Grotesque nos números e títulos grandes. Barra de status translúcida no app instalado.
+
+## O que mudou (v16): extrato do banco
+
+- **Trazer extrato do banco** (início, tela Dados e quarta porta do onboarding): envie o CSV da fatura do cartão ou do extrato da conta (formato do Nubank e outros com colunas de data, valor e descrição, inclusive débito/crédito separados e `;`).
+- Prévia antes de salvar: resumo (entrou, saiu, descontos, sobra), linhas ignoradas com o motivo e **correção por toque** na etiqueta de cada linha.
+- **Fatura**: as compras entram no mês do vencimento da fatura (campo editável, o dia fica lembrado). Créditos no cartão viram **desconto**, que abate o gasto e nunca conta como renda. "Pagamento recebido" fica fora das contas.
+- **Conta**: pagamento de fatura, aplicação e resgate ficam fora das contas (com aviso e opção de contar).
+- **Parcelas** (`Parcela 2/10`, `PARC 02/10`, `(2/10)`, `Parcela 2 de 10`): o app cria as que faltam em aberto nos próximos meses, e a fatura seguinte reconhece a parcela já criada. O início mostra **Próximas parcelas** com quando termina e quanto falta.
+- Reimportar não duplica. Botão **Desfazer** depois de importar. Um CSV de banco escolhido em "Importar planilha" vai direto para essa tela.
+- **Dicas** para quem está começando (botão **?** no topo para ver de novo).
+
 ## O que mudou (v12)
 
 **Edição dentro do app**
@@ -29,7 +46,7 @@ Controle financeiro em PWA, sem servidor e sem build. Lance entradas e saídas, 
 - Fundo azul-escuro com luzes suaves e janelas translúcidas com desfoque.
 - Linhas com destaque branco de foco. O botão ativo do menu é uma pílula branca.
 - No computador, o menu vira uma lista lateral, como a página de configurações do console.
-- Escuro por padrão. Para o tema claro, use `<html data-theme="light">`.
+- Escuro ou claro pelo botão de sol/lua no topo. A escolha fica salva no aparelho; sem escolha, segue o tema do celular ou do computador.
 
 Detalhes completos em [`MELHORIAS.md`](MELHORIAS.md).
 
@@ -37,7 +54,8 @@ Detalhes completos em [`MELHORIAS.md`](MELHORIAS.md).
 
 ```bash
 python -m http.server 5500   # abra http://localhost:5500
-npm test                     # 12 testes da lógica de dados
+npm test                     # 25 testes (dados + extrato)
+# sem Node: abra http://localhost:5500/tests/rodar.html
 ```
 
 É preciso internet na primeira visita (SheetJS e a fonte vêm de CDN). Depois o app abre offline.
@@ -50,8 +68,12 @@ css/style.css        visual (tokens no :root)
 js/dados.js          lógica pura: valores, datas, CSV, parsers, validação
 js/app.js            telas, formulário, importação, exportação
 js/captura.js        lê texto de notificação de Pix e cartão
+js/extrato.js        lógica pura do extrato do banco (CSV, tipos, parcelas, ids, resumo)
+js/importar-extrato.js  tela "Trazer extrato do banco"
+js/dicas.js          dicas flutuantes (data-dica="...")
+css/extrato.css      estilo da tela de extrato, parcelas e dicas
 sw.js                service worker (troque VERSAO a cada publicação)
-tests/dados.test.js  testes
+tests/*.test.js      testes (node --test) · tests/rodar.html roda os mesmos no navegador
 ```
 
 ## Planilha aceita

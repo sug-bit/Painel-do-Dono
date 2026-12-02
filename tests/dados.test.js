@@ -145,3 +145,32 @@ test("demo gera linhas válidas", () => {
   assert.ok(d.every(Boolean));
   assert.ok(d.length >= 10);
 });
+
+test("desconto: clean aceita, sinal abate e planilha exportada volta como desconto", () => {
+  const c = D.clean({ valor: 30, data: "2026-11-10", tipo: "desconto", nat: "Mercado", cliente: "Estorno" });
+  assert.equal(c.tipo, "desconto");
+  assert.equal(D.sinal(c), -30);
+  assert.equal(D.sinal({ tipo: "saida", valor: 30 }), 30);
+  const r = D.ingest([["Tipo", "Cliente", "Valor", "Vencimento"], ["Desconto", "Estorno", 30, "10/11/2026"]], { hoje: HOJE });
+  assert.equal(r.rows[0].tipo, "desconto");
+  assert.equal(D.catOf("Moradia"), "Fixa");
+  assert.equal(D.catOf("Assinaturas"), "Fixa");
+  assert.equal(D.catOf("Restaurante"), "Variável");
+});
+
+test("adaptador do extrato: campos, status, parcela no texto e neutro fora", () => {
+  const base = { id: "xabc-2", tipo: "saida", kind: "compra", descricao: "Loja Tech", valor: 250, data: "2026-12-10", categoria: "Eletrônicos",
+    status: "aberto", parcela: { atual: 2, total: 10, faltam: 8 }, projetada: true, origem: "extrato" };
+  assert.deepEqual(D.deExtrato(base), { id: "xabc-2", data: "2026-12-10", valor: 250, tipo: "saida", nat: "Eletrônicos", cliente: "Loja Tech (2/10)", status: "pendente" });
+  assert.equal(D.deExtrato({ ...base, parcela: null, status: "pago" }).status, "pago");
+  assert.equal(D.deExtrato({ ...base, parcela: null }).cliente, "Loja Tech");
+  assert.equal(D.deExtrato({ ...base, tipo: "neutro" }), null);
+  assert.equal(D.deExtrato({ ...base, tipo: "desconto", parcela: null }).tipo, "desconto");
+  assert.equal(D.deExtrato({ ...base, tipo: "entrada", categoria: "", parcela: null }).nat, "Receita");
+  assert.equal(D.deExtrato({ ...base, data: "31/02/2026" }), null);   // passa por clean()
+  const longo = D.deExtrato({ ...base, descricao: "a".repeat(200) });
+  assert.ok(longo.cliente.endsWith("(2/10)"));                         // corte não come a parcela
+  assert.equal(D.parcelaDe(longo.cliente).atual, 2);
+  assert.deepEqual(D.parcelaDe("Geladeira (3/10)"), { base: "Geladeira", atual: 3, total: 10 });
+  assert.equal(D.parcelaDe("Plano (1/1)"), null);
+});

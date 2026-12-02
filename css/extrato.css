@@ -1,0 +1,97 @@
+/* Extrato do banco, próximas parcelas e dicas. Mesmo vidro da style.css (usa os tokens do :root). */
+
+/* ---- janela "Trazer extrato" ---- */
+.ix { z-index: 25; }
+body.ix-aberto { overflow: hidden; }
+.ix-p { max-width: 600px; outline: none; overscroll-behavior: contain; }
+.ix-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.ix-h h2 { margin: 0; }
+.ix-x { flex: none; width: 36px; height: 36px; border-radius: 50%; border: 0; background: var(--realce); color: var(--ink-2); font: 700 14px var(--f-ui); cursor: pointer; }
+.ix-arq { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ix-drop { position: relative; display: grid; justify-items: center; gap: 4px; margin-top: 16px; padding: 30px 16px; border: 2px dashed var(--edge); border-radius: 26px; background: var(--field); text-align: center; cursor: pointer; transition: border-color .15s, background .15s; }
+.ix-drop:hover, .ix-drop.on, .ix-drop:focus-within { border-color: var(--brand); background: var(--glass-2); }
+.ix-drop small { color: var(--mute); }
+.ix-file { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; }
+.ix-ico { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; color: var(--brand); background: color-mix(in srgb, var(--brand) 18%, transparent); margin-bottom: 6px; }
+.ix-seg { margin-top: 14px; }
+
+.ix-chk { display: flex; gap: 12px; align-items: flex-start; margin-top: 14px; font-weight: 700; font-size: 14px; cursor: pointer; }
+.ix-chk input { width: 22px; height: 22px; margin: 1px 0 0; flex: none; accent-color: var(--brand-fill); }
+.ix-chk small { display: block; color: var(--mute); font-weight: 500; font-size: 13px; }
+.ix-av { margin: 12px 0 0; padding: 12px 14px; border-radius: 18px; font-size: 13.5px; color: var(--ink);
+    background: color-mix(in srgb, var(--warn) 16%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--warn) 45%, transparent); }
+.ix-res { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+.ix-res > div { display: grid; gap: 2px; padding: 12px 14px; border-radius: 18px; min-width: 0; }
+.ix-res small { color: var(--mute); font-size: 12.5px; }
+.ix-res b { font: 600 19px/1.2 var(--f-num); letter-spacing: -.02em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.ix-lista { margin-top: 10px; }
+.ix-l { display: flex; align-items: center; gap: 10px; padding: 9px 6px; border-bottom: 1px solid color-mix(in srgb, var(--edge) 60%, transparent); }
+.ix-l:last-child { border-bottom: 0; }
+.ix-l .m { flex: 1; min-width: 0; }
+.ix-l .m b { display: block; font-weight: 600; font-size: 14.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ix-l .m small { display: block; color: var(--mute); font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ix-l .r { display: grid; justify-items: end; gap: 4px; flex: none; text-align: right; font-variant-numeric: tabular-nums; }
+.ix-l .r b { font-size: 14.5px; }
+.ix-l.dup { opacity: .55; }
+.ix-l.neu .r b { color: var(--mute); text-decoration: line-through; text-decoration-thickness: 1px; }
+.ix-parc { display: inline-block; padding: 0 7px; margin-left: 4px; border-radius: 99px; font-size: 11.5px; font-weight: 700; color: var(--brand); background: color-mix(in srgb, var(--brand) 16%, transparent); vertical-align: 1px; }
+/* Etiquetas: texto na cor do tipo sobre fundo translúcido da mesma cor (contraste ≥ 4.5:1 nos dois temas) */
+.ix-tag { display: inline-block; min-height: 30px; padding: 5px 11px; border-radius: 99px; border: 0; font: inherit; font-size: 12px; font-weight: 800; line-height: 20px; white-space: nowrap; cursor: pointer; }
+span.ix-tag { cursor: default; opacity: .85; }
+.ix-tag.saida { color: var(--bad); background: color-mix(in srgb, var(--bad) 16%, transparent); }
+.ix-tag.entrada { color: var(--ok); background: color-mix(in srgb, var(--ok) 16%, transparent); }
+.ix-tag.desconto { color: var(--brand); background: color-mix(in srgb, var(--brand) 18%, transparent); }
+.ix-tag.neutro { color: var(--mute); background: var(--glass-2); }
+button.ix-tag:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.ix-ign { margin: 8px 0 0; padding-left: 18px; font-size: 13.5px; color: var(--mute); }
+.btn:disabled { opacity: .5; cursor: default; box-shadow: none; }
+@media (max-width: 380px) {
+    .ix-p { padding-left: 14px; padding-right: 14px; }
+    .ix-res b { font-size: 16px; }
+    .ix-l .m b, .ix-l .r b { font-size: 13.5px; }
+    .ix-tag { padding: 5px 9px; }
+}
+
+/* ---- início: botão de extrato e próximas parcelas ---- */
+.atalhos { display: flex; gap: 10px; margin-top: 12px; }
+.atalhos .btn { flex: 1; }
+.parc-l { position: relative; display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 16px; }
+.parc-l:active { background: var(--realce); }
+@media (hover: hover) { .parc-l:hover { background: var(--realce); } }
+.parc-l + .parc-l::before { left: 16px; }
+.parc-l .r { flex: none; }
+.parc-l .r small { font-size: 12.5px; }
+/* parcelas como gotas: uma marca por parcela, as pagas cheias */
+.parc-bar { display: block; height: 5px; margin-top: 7px; border-radius: 5px; background: var(--fio); overflow: hidden; max-width: 180px; }
+.parc-bar u { display: block; height: 100%; background: var(--lilas); border-radius: 5px; }
+.top-a { display: flex; gap: 8px; }
+.ajuda { font: 700 18px var(--f-ui); }
+.row .r b.desc { color: var(--lilas); }
+.st.ext { color: var(--ceu); background: color-mix(in srgb, var(--ceu) 18%, transparent); }
+.seg.tres { grid-template-columns: 1fr 1fr 1fr; }
+.seg button.on.dsc { color: var(--lilas); }
+
+/* ---- dicas: balão de vidro grosso ---- */
+.dica { position: fixed; z-index: 40; width: max-content; padding: 14px 16px 12px; border-radius: 22px; color: var(--ink); outline: none;
+    background: linear-gradient(165deg, var(--brilho) -40%, transparent 40%), var(--vidro-grosso); border: 1px solid var(--borda);
+    box-shadow: var(--sombra), 0 0 0 1px var(--fio), inset 0 1px 0 var(--brilho);
+    -webkit-backdrop-filter: blur(28px) saturate(170%); backdrop-filter: blur(28px) saturate(170%);
+    animation: dica-in .22s cubic-bezier(.2,.9,.25,1); }
+.dica b { display: block; font: 700 16px/1.25 var(--f-num); }
+.dica p { margin: 4px 0 10px; font-size: 14.5px; line-height: 1.45; color: var(--ink-2); }
+.dica-a { display: flex; align-items: center; gap: 8px; }
+.dica-a small { flex: 1; color: var(--ink-3); font-size: 12.5px; font-weight: 600; }
+.dica-b { border: 0; border-radius: 99px; padding: 9px 16px; font: 600 14px var(--f-ui); cursor: pointer; color: #fff; background: var(--anil-forte); }
+.dica-b.ghost { background: transparent; color: var(--anil); }
+.dica-alvo { box-shadow: 0 0 0 2px var(--bg), 0 0 0 5px var(--anil) !important; transition: box-shadow .2s; }
+.st.dica-alvo, .dock-add.dica-alvo, .fab.dica-alvo { border-radius: 50%; }
+@keyframes dica-in { from { opacity: 0; transform: translateY(8px) scale(.98); } }
+
+/* ---- topo com três botões em telas estreitas ---- */
+@media (max-width: 400px) {
+    .top-a { gap: 6px; }
+    .top-a .gear { width: 40px; height: 40px; }
+    .logo { width: 38px; height: 38px; border-radius: 12px; }
+    .brand { gap: 10px; }
+    .brand b { font-size: 16px; }
+}

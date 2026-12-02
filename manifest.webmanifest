@@ -6,8 +6,8 @@
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#060a18",
-  "theme_color": "#0a1230",
+  "background_color": "#0D1530",
+  "theme_color": "#0D1530",
   "share_target": {"action": "./index.html", "method": "GET", "params": {"title": "title", "text": "text"}},
   "icons": [
     {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
